@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sacred Heart – Daily Offering</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: radial-gradient(circle at center, #14141a, #070709);
+  font-family: -apple-system, system-ui;
+  color: #f5f5f5;
+  overflow: hidden;
+}
+
+/* ROSES BACKGROUND */
+#roses {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.rose {
+  position: absolute;
+  font-size: 16px;
+  opacity: 0.12;
+}
+
+/* CENTER */
+.container {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+}
+
+/* SACRED HEART */
+.heart-wrap {
+  position: relative;
+  width: 180px;
+  height: 200px;
+  margin-bottom: 18px;
+}
+
+/* heart base */
+.heart {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 120px;
+  height: 110px;
+  transform: translateX(-50%);
+}
+
+.heart::before,
+.heart::after {
+  content: "";
+  position: absolute;
+  width: 60px;
+  height: 90px;
+  background: radial-gradient(circle at 30% 30%, #ff7a7a, #8b0000);
+  border-radius: 60px 60px 0 0;
+  top: 0;
+}
+
+.heart::before {
+  left: 60px;
+  transform: rotate(-45deg);
+  transform-origin: 0 100%;
+}
+
+.heart::after {
+  left: 0;
+  transform: rotate(45deg);
+  transform-origin: 100% 100%;
+}
+
+/* THORNS */
+.thorns {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  width: 140px;
+  height: 70px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(180,180,180,0.35);
+}
+
+/* FLAME */
+.flame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 36px;
+  transform: translateX(-50%);
+  background: linear-gradient(#ffe2a8, #ff6a00);
+  border-radius: 50% 50% 60% 60%;
+  opacity: 0.9;
+}
+
+/* GLOW */
+@keyframes glow {
+  0% { box-shadow: 0 0 0 rgba(255,120,120,0); }
+  50% { box-shadow: 0 0 40px rgba(255,120,120,0.7); }
+  100% { box-shadow: 0 0 16px rgba(255,120,120,0.4); }
+}
+.heart.glow::before,
+.heart.glow::after {
+  animation: glow 1.4s ease-out forwards;
+}
+
+/* CANDLES */
+.candles {
+  display: flex;
+  gap: 48px;
+  margin-top: 6px;
+}
+.candle {
+  width: 56px;
+  height: 56px;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.label {
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+.hidden { visibility: hidden; }
+
+/* MESSAGE */
+.message {
+  margin-top: 18px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.message.show { opacity: 0.85; }
+</style>
+</head>
+
+<body>
+
+<div id="roses"></div>
+
+<div class="container">
+
+  <div class="heart-wrap">
+    <div class="flame"></div>
+    <div id="heart" class="heart"></div>
+    <div class="thorns"></div>
+  </div>
+
+  <div class="candles" id="candles">
+    <div>
+      <div id="c1" class="candle">🕯️</div>
+      <div class="label">her</div>
+    </div>
+    <div>
+      <div id="c2" class="candle">🕯️</div>
+      <div class="label">me</div>
+    </div>
+  </div>
+
+  <div id="message" class="message">Rest in My Heart.</div>
+
+</div>
+
+<script>
+const heart = document.getElementById("heart");
+const rosesEl = document.getElementById("roses");
+const candlesBox = document.getElementById("candles");
+const msg = document.getElementById("message");
+const c1 = document.getElementById("c1");
+const c2 = document.getElementById("c2");
+
+const today = new Date().toISOString().slice(0,10);
+const log = JSON.parse(localStorage.getItem("daily-surrender") || "{}");
+
+renderRoses();
+
+if (log[today]) {
+  candlesBox.style.display = "none";
+  msg.classList.add("show");
+}
+
+let placed = { c1:false, c2:false };
+
+function renderRoses() {
+  rosesEl.innerHTML = "";
+  const days = Object.keys(log).length;
+  for (let i = 0; i < days; i++) {
+    const r = document.createElement("div");
+    r.className = "rose";
+    r.textContent = "🌹";
+    r.style.left = Math.random()*100 + "%";
+    r.style.top = Math.random()*100 + "%";
+    rosesEl.appendChild(r);
+  }
+}
+
+function enableDrag(el, key) {
+  let ox=0, oy=0;
+  el.addEventListener("pointerdown", e=>{
+    ox=e.clientX-el.getBoundingClientRect().left;
+    oy=e.clientY-el.getBoundingClientRect().top;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e=>{
+    if(!el.hasPointerCapture(e.pointerId))return;
+    el.style.position="fixed";
+    el.style.left=e.clientX-ox+"px";
+    el.style.top=e.clientY-oy+"px";
+  });
+  el.addEventListener("pointerup", e=>{
+    el.releasePointerCapture(e.pointerId);
+    const h=heart.getBoundingClientRect();
+    const s=el.getBoundingClientRect();
+    if(s.left>h.left&&s.right<h.right&&s.top>h.top&&s.bottom<h.bottom){
+      el.classList.add("hidden");
+      placed[key]=true;
+      checkComplete();
+    }
+  });
+}
+
+function checkComplete(){
+  if(placed.c1&&placed.c2&&!log[today]){
+    heart.classList.add("glow");
+    log[today]=true;
+    localStorage.setItem("daily-surrender",JSON.stringify(log));
+    renderRoses();
+    candlesBox.style.display="none";
+    msg.classList.add("show");
+  }
+}
+
+enableDrag(c1,"c1");
+enableDrag(c2,"c2");
+</script>
+
+</body>
+</html>
